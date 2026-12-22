@@ -21,12 +21,19 @@ fedi repository.
 ## Building and testing
 
 ```sh
+nix-shell
 cargo test --workspace
 ```
 
 The end-to-end tests that run a federation with this module still live in the
 fedi repository (`crates/modules/stability-pool/tests`), because they need
 Fedi's fedimintd.
+
+## Contributing
+
+Issues and pull requests are welcome. Maintainers port accepted patches
+into the shared source tree and publish them here rather than merging
+directly into this repository. Please [report security issues privately](SECURITY.md).
 
 ## License
 

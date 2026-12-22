@@ -1,0 +1,45 @@
+{
+  "pins": {
+    "flake-compat": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "edolstra",
+        "repo": "flake-compat"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
+      "url": "https://github.com/edolstra/flake-compat/archive/5edf11c44bc78a0d334f6334cdaf7d60d732daab.tar.gz",
+      "hash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns="
+    },
+    "flakebox": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "dpc",
+        "repo": "flakebox"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "52e287e576e92644d04d43def75307f85b226a52",
+      "url": "https://github.com/dpc/flakebox/archive/52e287e576e92644d04d43def75307f85b226a52.tar.gz",
+      "hash": "sha256-roMGccr5hyBYyM9QFxUgPqiWT7eUHf7jGlUaBsz9FdA=",
+      "frozen": true
+    },
+    "nixpkgs": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "NixOS",
+        "repo": "nixpkgs"
+      },
+      "branch": "nixos-26.05",
+      "submodules": false,
+      "revision": "c56a87d8e41ce69bd2af57eb35dcc117a9dfca33",
+      "url": "https://github.com/NixOS/nixpkgs/archive/c56a87d8e41ce69bd2af57eb35dcc117a9dfca33.tar.gz",
+      "hash": "sha256-/cpdPHaySDIyCgZI6EWngiM6jK3YLUNzv1b7lTzy6Bk="
+    }
+  },
+  "version": 7
+}
