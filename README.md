@@ -37,4 +37,4 @@ directly into this repository. Please [report security issues privately](SECURIT
 
 ## License
 
-[AGPL-3.0](LICENSE).
+[MIT](LICENSE).
