@@ -90,11 +90,28 @@ impl ModuleInit for StabilityPoolClientInit {
     }
 }
 
+#[cfg(feature = "fedimint-0-13")]
+type ClientModuleError = fedimint_client::module::error::ClientModuleError;
+#[cfg(not(feature = "fedimint-0-13"))]
+type ClientModuleError = anyhow::Error;
+
+/// Fedimint 0.13 types the errors of a client module, 0.12 takes any.
+#[cfg(feature = "cli")]
+fn client_module_error(error: anyhow::Error) -> ClientModuleError {
+    #[cfg(feature = "fedimint-0-13")]
+    return ClientModuleError::Other(error.into());
+    #[cfg(not(feature = "fedimint-0-13"))]
+    return error;
+}
+
 #[apply(async_trait_maybe_send!)]
 impl ClientModuleInit for StabilityPoolClientInit {
     type Module = StabilityPoolClientModule;
 
-    async fn init(&self, args: &ClientModuleInitArgs<Self>) -> anyhow::Result<Self::Module> {
+    async fn init(
+        &self,
+        args: &ClientModuleInitArgs<Self>,
+    ) -> Result<Self::Module, ClientModuleError> {
         Ok(StabilityPoolClientModule {
             cfg: args.cfg().to_owned(),
             client_key_pair: args
@@ -198,8 +215,10 @@ impl ClientModule for StabilityPoolClientModule {
     async fn handle_cli_command(
         &self,
         args: &[std::ffi::OsString],
-    ) -> anyhow::Result<serde_json::Value> {
-        self.handle_cli_command_inner(args).await
+    ) -> Result<serde_json::Value, ClientModuleError> {
+        self.handle_cli_command_inner(args)
+            .await
+            .map_err(client_module_error)
     }
 }
 
@@ -1159,7 +1178,7 @@ async fn submit_tx_with_output_dbtx(
     let output_bundle = build_output_bundle(&output);
     let tx = TransactionBuilder::new().with_outputs(client_ctx.make_client_outputs(output_bundle));
     let meta_gen = output_meta_generator(output, extra_meta);
-    client_ctx
+    let out_points = client_ctx
         .finalize_and_submit_transaction_dbtx(
             dbtx,
             operation_id,
@@ -1167,7 +1186,8 @@ async fn submit_tx_with_output_dbtx(
             meta_gen,
             tx,
         )
-        .await
+        .await?;
+    Ok(out_points)
 }
 
 /// Composes an atomic multi-output deposit into an existing caller-owned DB
@@ -1183,7 +1203,7 @@ async fn submit_tx_with_deposit_outputs_dbtx(
     let (output_bundle, amount) = build_deposit_output_bundle_and_amount(&outputs)?;
     let tx = TransactionBuilder::new().with_outputs(client_ctx.make_client_outputs(output_bundle));
     let meta_gen = deposit_outputs_meta_generator(amount, extra_meta);
-    client_ctx
+    let out_points = client_ctx
         .finalize_and_submit_transaction_dbtx(
             dbtx,
             operation_id,
@@ -1191,7 +1211,8 @@ async fn submit_tx_with_deposit_outputs_dbtx(
             meta_gen,
             tx,
         )
-        .await
+        .await?;
+    Ok(out_points)
 }
 
 fn validate_btc_balance_deposit_batch(
@@ -1453,6 +1474,10 @@ mod tests {
         let db = Database::new(MemDatabase::new(), Default::default());
         let (module_db, global_dbtx_access_token) = db.with_prefix_module_id(module_instance_id);
         let client = FinalClientIface::default();
+        let connectors =
+            futures::executor::block_on(ConnectorRegistry::build_from_client_defaults().bind());
+        #[cfg(not(feature = "fedimint-0-13"))]
+        let connectors = connectors.expect("valid connector registry");
 
         StabilityPoolClientModule {
             cfg: StabilityPoolClientConfig {
@@ -1463,14 +1488,9 @@ mod tests {
             },
             client_key_pair: module_root_secret.clone().to_secp_key(secp256k1::SECP256K1),
             btc_depositor_keypair_override,
-            module_api: DynGlobalApi::new(
-                futures::executor::block_on(ConnectorRegistry::build_from_client_defaults().bind())
-                    .expect("valid connector registry"),
-                Default::default(),
-                None,
-            )
-            .expect("valid empty API")
-            .with_module(module_instance_id),
+            module_api: DynGlobalApi::new(connectors, Default::default(), None)
+                .expect("valid empty API")
+                .with_module(module_instance_id),
             client_ctx: ClientContext::new(
                 client.clone(),
                 module_instance_id,

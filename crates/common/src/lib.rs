@@ -213,7 +213,8 @@ impl Decodable for Account {
         modules: &ModuleDecoderRegistry,
     ) -> Result<Self, DecodeError> {
         let raw = AccountUnchecked::consensus_decode_partial(r, modules)?;
-        Ok(raw.try_into()?)
+        raw.try_into()
+            .map_err(|e: anyhow::Error| DecodeError::from_err(std::io::Error::other(e)))
     }
 }
 
@@ -1065,6 +1066,12 @@ pub struct StabilityPoolModuleTypes;
 pub struct StabilityPoolCommonGen;
 
 impl CommonModuleInit for StabilityPoolCommonGen {
+    /// Fedimint writes this into each new federation's module config. The live
+    /// version still comes from the module's own votes, which reach
+    /// `CONSENSUS_VERSION` once every guardian supports it.
+    #[cfg(feature = "btc-balance-config-version")]
+    const CONSENSUS_VERSION: ModuleConsensusVersion = BTC_BALANCE_DEPOSIT_CONSENSUS_VERSION;
+    #[cfg(not(feature = "btc-balance-config-version"))]
     const CONSENSUS_VERSION: ModuleConsensusVersion = CONSENSUS_VERSION;
 
     const KIND: ModuleKind = KIND;

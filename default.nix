@@ -93,15 +93,16 @@ let
         cargoArtifacts = workspaceDeps;
       };
 
+      # Not --all-features: the lock file has Fedimint 0.12, and `fedimint-0-13` needs 0.13.
       clippy = craneLib.cargoClippy {
         cargoArtifacts = workspaceDeps;
-        cargoClippyExtraArgs = "--all-targets --all-features -- --deny warnings";
+        cargoClippyExtraArgs = "--all-targets --features fedi-stability-pool-client/cli -- --deny warnings";
         doInstallCargoArtifacts = false;
       };
 
       tests = craneLib.cargoTest {
         cargoArtifacts = workspace;
-        cargoTestExtraArgs = "--all-features";
+        cargoTestExtraArgs = "--features fedi-stability-pool-client/cli";
         doInstallCargoArtifacts = false;
       };
 

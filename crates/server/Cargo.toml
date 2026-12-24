@@ -6,6 +6,12 @@ edition = "2024"
 license.workspace = true
 repository.workspace = true
 
+[features]
+# See the feature of the same name in fedi-stability-pool-common.
+btc-balance-config-version = [
+  "fedi-stability-pool-common/btc-balance-config-version",
+]
+
 [dependencies]
 anyhow = { workspace = true }
 async-trait = { workspace = true }

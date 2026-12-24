@@ -7,6 +7,12 @@ edition = "2024"
 license.workspace = true
 repository.workspace = true
 
+[features]
+# New federations record the module version that added btc-balance deposits in their config, not the
+# newest one. The consensus checksum of key generation covers it, so guardians that run releases
+# with different newest versions can still form one federation.
+btc-balance-config-version = []
+
 [dependencies]
 anyhow = { workspace = true }
 bitcoin = { workspace = true }
