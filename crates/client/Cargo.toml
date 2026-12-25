@@ -11,9 +11,6 @@ repository.workspace = true
 # The module's `fedimint-cli` commands, and clap for them. Off by default: a binary that offers
 # the commands, such as a fedimint-cli build, turns it on.
 cli = ["dep:clap"]
-# Build against Fedimint 0.13, whose client modules return a typed error, instead of 0.12. The
-# version requirements accept both, so turn this on exactly when the lock file has 0.13.
-fedimint-0-13 = []
 
 [dependencies]
 anyhow = { workspace = true }
